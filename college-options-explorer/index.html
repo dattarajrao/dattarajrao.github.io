@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>College Options Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef6f5; --panel:#ffffff; --panel2:#e3f0ee; --ink:#14302e; --muted:#4d6a67;
+  --line:#c9dedb; --teal:#0b6e63; --teal-ink:#ffffff; --coral:#e4572e; --sun:#f2b705;
+  --reach:#b3401e; --reach-bg:#fdeee7; --match:#8a6100; --match-bg:#fdf3d7;
+  --likely:#14663c; --likely-bg:#e2f4e7; --blind:#5b4a8a; --blind-bg:#ece8f7;
+  --shadow:0 2px 10px rgba(11,60,55,.10);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0c1a19;--panel:#142726;--panel2:#1a3331;--ink:#e6f2f0;--muted:#a7c2be;--line:#2a4744;
+  --teal:#2bb3a0;--teal-ink:#06231f;--coral:#ff8a5c;--sun:#ffd34d;
+  --reach:#ffb59d;--reach-bg:#3d2118;--match:#ffd98a;--match-bg:#3a2f10;
+  --likely:#9fe3b8;--likely-bg:#16301f;--blind:#c9bdf2;--blind-bg:#2a2342;--shadow:0 2px 10px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,sans-serif;line-height:1.5;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3{font-family:"Bricolage Grotesque","Public Sans",sans-serif;line-height:1.12;margin:0}
+a{color:var(--teal);font-weight:600}
+button,select,input{font:inherit;color:inherit}
+button,select,summary{min-height:2.25rem}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px 64px}
+.hero{padding:28px 0 14px}
+.hero h1{font-size:clamp(1.9rem,5vw,3.1rem);font-weight:800;max-width:18ch}
+.hero h1 .hl{color:var(--teal)}
+.hero p.lede{max-width:68ch;color:var(--muted);font-size:1.05rem;margin:10px 0 0}
+.lanes{height:10px;border-radius:5px;margin:18px 0 4px;background:
+  repeating-linear-gradient(90deg,var(--teal) 0 46px,var(--sun) 46px 58px,var(--coral) 58px 104px,var(--panel2) 104px 116px)}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow);font-size:.92rem}
+.note strong{color:var(--coral)}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start;margin-top:20px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.sticky{position:sticky;top:14px}
+@media(max-width:900px){.sticky{position:static}}
+.card h2{font-size:1.3rem;margin-bottom:4px}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-weight:700;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);padding:0;margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.field{flex:1 1 120px;min-width:0}
+.field.wide{flex-basis:100%}
+label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px}
+input[type=number],input[type=text],select{width:100%;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);min-height:2.5rem}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+.hint{font-size:.8rem;color:var(--muted);margin-top:4px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;background:var(--panel);border:0;padding:8px 2px;cursor:pointer;font-weight:600;font-size:.78rem;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--teal);color:var(--teal-ink)}
+input[type=range]{width:100%;accent-color:var(--coral);height:2.25rem}
+.btn{background:var(--teal);color:var(--teal-ink);border:0;border-radius:11px;padding:10px 16px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+.btn.warn{background:transparent;color:var(--reach);border:1.5px solid var(--reach)}
+.btn.small{padding:6px 12px;font-size:.88rem}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.count{border-radius:14px;padding:12px;text-align:center}
+.count b{font-family:"Bricolage Grotesque",sans-serif;font-size:1.7rem;display:block;line-height:1}
+.count span{font-size:.82rem;font-weight:700}
+.c-reach{background:var(--reach-bg);color:var(--reach)} .c-match{background:var(--match-bg);color:var(--match)} .c-likely{background:var(--likely-bg);color:var(--likely)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar .field{flex:1 1 150px}
+.colleges{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+@media(max-width:420px){.colleges{grid-template-columns:1fr}}
+.college{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.college h3{font-size:1.12rem}
+.meta{color:var(--muted);font-size:.86rem}
+.band{align-self:flex-start;font-weight:800;font-size:.8rem;padding:4px 11px;border-radius:999px;letter-spacing:.02em}
+.b-reach{background:var(--reach-bg);color:var(--reach)} .b-match{background:var(--match-bg);color:var(--match)}
+.b-likely{background:var(--likely-bg);color:var(--likely)} .b-blind{background:var(--blind-bg);color:var(--blind)}
+.why{font-size:.88rem;margin:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:.87rem}
+.stats b{font-weight:700}
+.bar{position:relative;height:12px;background:var(--panel2);border-radius:6px;margin:14px 0 2px}
+.bar .range{position:absolute;top:0;height:100%;background:var(--teal);opacity:.55;border-radius:6px}
+.bar .me{position:absolute;top:-4px;width:4px;height:20px;background:var(--coral);border-radius:2px;transform:translateX(-2px)}
+.barlab{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:.76rem;font-weight:600;background:var(--panel2);border-radius:999px;padding:3px 9px}
+.tag.good{background:var(--likely-bg);color:var(--likely)}
+.swimfit{font-size:.86rem;background:var(--panel2);border-radius:10px;padding:8px 10px}
+.compare-btn{margin-top:auto;align-self:flex-start}
+.compare-btn[aria-pressed=true]{background:var(--coral);color:#fff;border-color:var(--coral)}
+section.block{margin-top:26px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{font-family:"Bricolage Grotesque",sans-serif}
+td:first-child,th:first-child{color:var(--muted);font-weight:600;width:22%}
+ul.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ul.steps li{background:var(--panel2);border-radius:12px;padding:11px 14px 11px 40px;position:relative;font-size:.94rem}
+ul.steps li::before{content:"▸";position:absolute;left:15px;color:var(--coral);font-weight:800}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.scenario{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel2);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:.9rem}
+.scenario b{margin-right:auto}
+footer{margin-top:34px;color:var(--muted);font-size:.88rem}
+footer .card{box-shadow:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:no-preference){.college{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <h1>Find colleges that <span class="hl">fit you</span> — then see what prep can change.</h1>
+  <p class="lede">Built for a Ridge High School sophomore (AP math, French, swim team) and her family, new to the US system: enter practice scores, explore 39 colleges from New Jersey to the West Coast, and get plain-language guidance on reach, match, and likely options. No name or email needed — everything stays on this device.</p>
+  <div class="lanes" aria-hidden="true"></div>
+</header>
+
+<div class="note" role="note">
+  <strong>Read this first:</strong> every figure here is approximate (mostly 2024–26 published data) and changes yearly. Bands are planning guidance, not predictions — admissions is holistic (grades, course rigor, essays, activities, recommendations), and <strong>no score guarantees admission</strong>. Costs are sticker estimates before aid or merit scholarships; always check a college's own net-price calculator. Verify test policies on each college's admissions page in junior year — they are changing fast.
+</div>
+
+<div class="grid">
+  <!-- PROFILE -->
+  <div class="card sticky" id="profileCard">
+    <h2>Your profile</h2>
+    <p class="sub">Starter example values are filled in so you can see how it works — change them to yours. Nothing is sent anywhere.</p>
+
+    <fieldset><legend>School</legend>
+      <div class="row">
+        <div class="field"><label for="grade">Grade level</label>
+          <select id="grade"><option value="9">9th (freshman)</option><option value="10" selected>10th (sophomore)</option><option value="11">11th (junior)</option><option value="12">12th (senior)</option></select></div>
+        <div class="field"><label for="homeState">Home state</label>
+          <select id="homeState"><option selected>NJ</option><option>NY</option><option>PA</option><option>Other</option></select></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div class="field"><label for="gpa">GPA</label><input type="number" id="gpa" min="0" max="5" step="0.01" value="3.7" inputmode="decimal"></div>
+        <div class="field"><label id="gpaTypeLab">GPA type</label>
+          <div class="seg" role="group" aria-labelledby="gpaTypeLab">
+            <button type="button" id="gpaUW" aria-pressed="true">Unweighted</button>
+            <button type="button" id="gpaW" aria-pressed="false">Weighted</button>
+          </div></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div class="field"><label for="apCount">AP courses taken / planned</label><input type="number" id="apCount" min="0" max="20" step="1" value="2"></div>
+        <div class="field"><label for="major">Interest area</label>
+          <select id="major">
+            <option value="">Not sure yet</option><option value="computer|data|software">Computer science / data</option>
+            <option value="engineering">Engineering</option><option value="business|finance|economics">Business / finance</option>
+            <option value="biology|health|pre-med|medicine|nursing">Biology / pre-med / health</option>
+            <option value="math|physics|chemistry|science">Math / physical sciences</option>
+            <option value="humanities|history|english|language|french|international">Humanities / languages</option>
+            <option value="social|psychology|political|public policy">Social sciences / policy</option>
+            <option value="arts|design|media|music">Arts / design / media</option>
+          </select></div>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>Test scores (practice counts!)</legend>
+      <div class="row">
+        <div class="field"><label for="satRW">SAT Reading &amp; Writing</label><input type="number" id="satRW" min="200" max="800" step="10" value="650"></div>
+        <div class="field"><label for="satMath">SAT Math</label><input type="number" id="satMath" min="200" max="800" step="10" value="700"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div class="field"><label for="satTotal">…or SAT total</label><input type="number" id="satTotal" min="400" max="1600" step="10" placeholder="e.g. 1350"></div>
+        <div class="field"><label for="act">ACT composite</label><input type="number" id="act" min="1" max="36" step="1" placeholder="e.g. 29"></div>
+        <div class="field"><label for="psat">PSAT total</label><input type="number" id="psat" min="320" max="1520" step="10" placeholder="optional"></div>
+      </div>
+      <p class="hint" id="scoreSummary" aria-live="polite"></p>
+    </fieldset>
+
+    <fieldset><legend>What-if explorer</legend>
+      <label for="wiSat">Drag: what if my SAT were <b id="wiSatVal">—</b>?</label>
+      <input type="range" id="wiSat" min="900" max="1600" step="10" value="1350">
+      <label for="wiGpa">What if my GPA were <b id="wiGpaVal">—</b>?</label>
+      <input type="range" id="wiGpa" min="2.5" max="4" step="0.05" value="3.7">
+      <p class="hint" id="wiNote">Bands below update live. This is the motivating part: prep moves real colleges between bands.</p>
+      <button type="button" class="btn ghost small" id="wiReset" hidden>Back to my entered scores</button>
+    </fieldset>
+
+    <fieldset><legend>Preferences</legend>
+      <div class="row">
+        <div class="field"><label for="budget">Budget comfort (per year, sticker)</label>
+          <select id="budget"><option value="">No preference</option><option value="45">Under ~$45k</option><option value="65">Under ~$65k</option><option value="85">Under ~$85k</option><option value="999">Cost is flexible</option></select></div>
+        <div class="field"><label for="distance">Distance from Basking Ridge</label>
+          <select id="distance"><option value="">No preference</option><option value="60">Stay close (&lt;60 mi)</option><option value="200">Drivable (&lt;200 mi)</option><option value="450">East Coast (&lt;450 mi)</option><option value="9999">Anywhere</option></select></div>
+        <div class="field"><label for="sizePref">School size</label>
+          <select id="sizePref"><option value="">No preference</option><option value="small">Small (&lt;6k undergrads)</option><option value="mid">Medium (6–15k)</option><option value="large">Large (15k+)</option></select></div>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>Swimming</legend>
+      <div class="field wide"><label for="swimInterest">Interested in swimming in college?</label>
+        <select id="swimInterest"><option value="yes">Yes — varsity if I can</option><option value="maybe" selected>Maybe — club or varsity</option><option value="no">No, just for high school</option></select></div>
+      <p class="hint">Best times (yards, e.g. 27.5 or 1:02.3). Leave blank what you don't swim.</p>
+      <div class="row" id="swimInputs"></div>
+    </fieldset>
+
+    <fieldset><legend>Scenarios</legend>
+      <p class="hint">Save snapshots of this profile to compare later in this session, or download them as a file you keep. Nothing leaves this device and no account is needed.</p>
+      <div class="row">
+        <button type="button" class="btn small" id="saveScenario">Save scenario</button>
+        <button type="button" class="btn ghost small" id="downloadScenarios">Download</button>
+        <button type="button" class="btn ghost small" id="importBtn">Import</button>
+        <input type="file" id="importFile" accept="application/json" class="sr" aria-label="Import scenarios file">
+      </div>
+      <div id="scenarioList" style="margin-top:10px"></div>
+      <button type="button" class="btn warn small" id="clearAll">Clear all my data</button>
+    </fieldset>
+  </div>
+
+  <!-- RESULTS -->
+  <div>
+    <div class="card">
+      <h2>Your landscape</h2>
+      <p class="sub" id="landscapeSub">Based on your score vs. each college's admitted-student middle 50%, its acceptance rate, and GPA context. Colleges admitting under ~15% are a reach for nearly everyone — that's normal, and a balanced list has all three bands.</p>
+      <div class="counts" aria-live="polite">
+        <div class="count c-likely"><b id="nLikely">–</b><span>Likely</span></div>
+        <div class="count c-match"><b id="nMatch">–</b><span>Match</span></div>
+        <div class="count c-reach"><b id="nReach">–</b><span>Reach</span></div>
+      </div>
+      <div id="prepGuidance"></div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h2>Explore colleges</h2>
+      <p class="sub">Costs shown are the approximate yearly total for a New Jersey resident (in-state for NJ publics, out-of-state for other publics, sticker for privates) before aid. Pick up to 4 to compare.</p>
+      <div class="toolbar">
+        <div class="field"><label for="search">Search by name</label><input type="text" id="search" placeholder="e.g. Rutgers"></div>
+        <div class="field"><label for="fBand">Band</label><select id="fBand"><option value="">All bands</option><option>Likely</option><option>Match</option><option>Reach</option></select></div>
+        <div class="field"><label for="fRegion">Region</label><select id="fRegion"><option value="">All regions</option><option value="NJ">New Jersey</option><option value="NE">Northeast / Mid-Atlantic</option><option value="NAT">National</option></select></div>
+        <div class="field"><label for="fPolicy">Test policy</label><select id="fPolicy"><option value="">Any policy</option><option value="Required">Test required</option><option value="Optional">Test optional</option><option value="Blind">Test-blind</option><option value="Varies">Varies</option></select></div>
+        <div class="field"><label for="fSwim">Women's swim</label><select id="fSwim"><option value="">Any</option><option value="D1">NCAA D1</option><option value="D3">NCAA D3</option><option value="none">No varsity team</option></select></div>
+        <div class="field"><label for="sortBy">Sort by</label><select id="sortBy">
+          <option value="fit">Best fit first</option><option value="cost">Lowest cost</option><option value="dist">Closest to home</option>
+          <option value="admit">Highest acceptance</option><option value="sat">Highest SAT range</option><option value="name">Name A–Z</option></select></div>
+      </div>
+      <p class="hint" id="resultCount" aria-live="polite"></p>
+      <div class="colleges" id="collegeGrid"></div>
+    </div>
+
+    <section class="block card" id="compareSection" hidden>
+      <h2>Side-by-side comparison</h2>
+      <p class="sub">Your selected colleges, using your current (or what-if) score.</p>
+      <div id="compareTable"></div>
+    </section>
+  </div>
+</div>
+
+<div class="two">
+  <section class="block card">
+    <h2>Your next steps</h2>
+    <p class="sub" id="stepsSub">Personalized from your grade and profile.</p>
+    <ul class="steps" id="stepsList"></ul>
+  </section>
+  <section class="block card">
+    <h2>Swim fit, honestly</h2>
+    <p class="sub">Rough division benchmarks only — real roster spots depend on the team's conference times and graduating seniors. Recruiting is a bonus path; academics lead, and club swimming exists almost everywhere.</p>
+    <div id="swimGuidance"></div>
+  </section>
+</div>
+
+<footer>
+  <div class="card">
+    <h2 style="font-size:1.15rem">Sources &amp; how to verify</h2>
+    <p>Figures are approximate, compiled Dec 2026 from College Board BigFuture, IPEDS College Navigator, and university admissions/athletics pages (mostly classes entering 2024–26). Test policies noted as of the 2026–27 cycle; notably Cornell, Penn, Georgia Tech, Purdue and UT Austin require scores, the UC campuses are test-blind, and Princeton and Columbia have announced required testing from fall 2028 entry — which is this sophomore class's cycle, so plan to test. Carnegie Mellon's policy varies by college; UNC requires scores only below a 2.8 weighted GPA.</p>
+    <p>
+      <a href="https://bigfuture.collegeboard.org" target="_blank" rel="noopener">College Board BigFuture</a> ·
+      <a href="https://nces.ed.gov/collegenavigator/" target="_blank" rel="noopener">IPEDS College Navigator</a> ·
+      <a href="https://satsuite.collegeboard.org/practice/khan-academy" target="_blank" rel="noopener">Free Official SAT Prep (Khan Academy + Bluebook)</a> ·
+      <a href="https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/free-act-test-prep.html" target="_blank" rel="noopener">Free official ACT practice</a> ·
+      <a href="https://bigfuture.collegeboard.org/plan-for-college/find-your-fit/what-colleges-require-SAT" target="_blank" rel="noopener">Which colleges require the SAT/ACT</a>
+    </p>
+    <p>Privacy: this page asks for no name, email, or school ID. Your entries live only in this browser tab unless you download a scenario file yourself. Use “Clear all my data” to wipe them.</p>
+  </div>
+</footer>
+</div>
+
+<script>
+"use strict";
+/* name, place, type, undergrads(k), admit%, satLo, satHi, actLo, actHi, policy, costK(NJ resident), swim, swimTier, miles, region, strengths */
+var COLLEGES=[
+["Rutgers University – New Brunswick","New Brunswick, NJ","Public",36,58,1310,1500,28,33,"Optional",36,"D1 · Big Ten","d1elite",25,"NJ","Computer science, business, engineering, pharmacy, data science"],
+["Rutgers University – Newark","Newark, NJ","Public",7,75,1080,1280,21,27,"Optional",34,"No varsity team","none",35,"NJ","Business, criminal justice, biology, public affairs; diverse urban campus"],
+["NJIT","Newark, NJ","Public",9,66,1240,1450,26,32,"Optional",38,"D1 · America East","d1",35,"NJ","Engineering, computer science, architecture, data science"],
+["The College of New Jersey (TCNJ)","Ewing, NJ","Public",7,48,1250,1420,27,32,"Optional",39,"D3 · NJAC (strong)","d3strong",45,"NJ","Education, business, biology, engineering; small classes"],
+["Stevens Institute of Technology","Hoboken, NJ","Private",4,43,1390,1530,31,34,"Optional",82,"D3 · MAC","d3strong",40,"NJ","Engineering, computer science, quantitative finance"],
+["Rowan University","Glassboro, NJ","Public",15,74,1100,1300,22,28,"Optional",35,"D3 · NJAC","d3strong",75,"NJ","Engineering, education, business, health sciences"],
+["Princeton University","Princeton, NJ","Private",6,5,1510,1580,34,36,"Optional*",90,"D1 · Ivy League","d1elite",30,"NE","Liberal arts, engineering, public policy, economics, math"],
+["Columbia University","New York, NY","Private",9,4,1510,1570,34,35,"Optional*",92,"D1 · Ivy League","d1elite",45,"NE","Core curriculum, engineering, economics, international studies"],
+["New York University","New York, NY","Private",29,8,1470,1570,33,35,"Optional",93,"D3 · UAA","d3strong",45,"NE","Business (Stern), arts/media (Tisch), computer science, global programs"],
+["Cornell University","Ithaca, NY","Private",16,8,1480,1570,33,35,"Required",92,"D1 · Ivy League","d1elite",230,"NE","Engineering, computer science, agriculture, business, human ecology"],
+["University of Pennsylvania","Philadelphia, PA","Private",10,6,1510,1570,34,35,"Required",91,"D1 · Ivy League","d1elite",70,"NE","Business (Wharton), nursing, engineering, liberal arts"],
+["Carnegie Mellon University","Pittsburgh, PA","Private",8,11,1510,1580,34,36,"Varies",88,"D3 · UAA","d3strong",330,"NE","Computer science, engineering, robotics, drama, business"],
+["Lehigh University","Bethlehem, PA","Private",6,29,1370,1500,31,34,"Optional",86,"D1 · Patriot League","d1",55,"NE","Engineering, business, computer science"],
+["Lafayette College","Easton, PA","Private",3,31,1320,1470,30,33,"Optional",84,"D1 · Patriot League","d1",50,"NE","Liberal arts, engineering, economics; small classes"],
+["Bucknell University","Lewisburg, PA","Private",4,32,1310,1460,30,33,"Optional",86,"D1 · Patriot League","d1",150,"NE","Liberal arts, engineering, management"],
+["Villanova University","Villanova, PA","Private",7,23,1410,1510,32,34,"Optional",87,"D1 · Big East","d1",75,"NE","Business, engineering, nursing, liberal arts"],
+["Fordham University","New York, NY","Private",10,54,1300,1460,29,33,"Optional",88,"D1 · Atlantic 10","d1",50,"NE","Business, humanities, social sciences; NYC internships"],
+["Drexel University","Philadelphia, PA","Private",13,78,1220,1410,27,32,"Optional",80,"D1 · CAA","d1",70,"NE","Co-op work experience, engineering, computer science, design/media"],
+["Boston University","Boston, MA","Private",18,11,1410,1520,32,34,"Optional",90,"D1 · Patriot League","d1",250,"NE","Business, communications/media, engineering, health sciences"],
+["Northeastern University","Boston, MA","Private",16,6,1460,1550,33,35,"Optional",92,"D1 · CAA","d1",250,"NE","Co-op, computer science, engineering, business, health"],
+["UMass Amherst","Amherst, MA","Public",24,58,1290,1450,28,32,"Optional",62,"D1 · Atlantic 10","d1",200,"NE","Computer science, engineering, business, sciences"],
+["UConn","Storrs, CT","Public",19,55,1280,1450,28,32,"Optional",60,"D1 · Big East","d1",170,"NE","Business, engineering, biology, education"],
+["University of Maryland","College Park, MD","Public",30,45,1370,1520,30,34,"Optional",62,"No varsity team (club)","none",180,"NE","Computer science, engineering, business, public policy"],
+["University of Virginia","Charlottesville, VA","Public",17,17,1410,1530,32,35,"Optional",80,"D1 · ACC (elite)","d1elite",300,"NE","Liberal arts, commerce, engineering, public policy"],
+["William & Mary","Williamsburg, VA","Public",7,33,1380,1520,31,34,"Optional",68,"D1 · CAA","d1",320,"NE","Liberal arts, government, business, sciences; smaller flagship feel"],
+["Rensselaer Polytechnic (RPI)","Troy, NY","Private",6,63,1350,1510,30,34,"Optional",84,"D3 · Liberty League","d3",200,"NE","Engineering, computer science, physics, architecture"],
+["Worcester Polytechnic (WPI)","Worcester, MA","Private",6,57,1310,1470,29,33,"Optional",82,"D3 · NEWMAC","d3strong",230,"NE","Engineering, robotics, computer science; project-based"],
+["Case Western Reserve","Cleveland, OH","Private",6,27,1410,1530,32,35,"Optional",85,"D3 · UAA","d3strong",430,"NE","Engineering, pre-med/biology, computer science, business"],
+["University of Rochester","Rochester, NY","Private",7,36,1380,1520,31,34,"Optional",88,"D3 · UAA / Liberty","d3",300,"NE","Research, optics/physics, music (Eastman), health sciences"],
+["University of Michigan","Ann Arbor, MI","Public",33,18,1360,1530,31,34,"Optional",72,"D1 · Big Ten","d1elite",600,"NAT","Engineering, business (Ross), computer science, liberal arts"],
+["University of Illinois (UIUC)","Urbana-Champaign, IL","Public",35,45,1350,1540,29,34,"Optional",60,"D1 · Big Ten","d1elite",800,"NAT","Computer science, engineering, business, agriculture"],
+["Purdue University","West Lafayette, IN","Public",39,50,1210,1470,27,34,"Required",45,"D1 · Big Ten","d1elite",700,"NAT","Engineering, computer science, aviation, agriculture"],
+["Georgia Tech","Atlanta, GA","Public",19,13,1370,1540,30,34,"Required",52,"D1 · ACC","d1elite",850,"NAT","Engineering, computer science, business, sciences"],
+["UNC Chapel Hill","Chapel Hill, NC","Public",20,15,1390,1530,29,34,"Varies",58,"D1 · ACC","d1elite",500,"NAT","Business, public health, journalism/media, liberal arts; out-of-state seats capped"],
+["UT Austin","Austin, TX","Public",42,26,1250,1510,27,33,"Required",60,"D1 · SEC","d1elite",1600,"NAT","Engineering, computer science, business (McCombs), communications"],
+["UCLA","Los Angeles, CA","Public",33,9,0,0,0,0,"Blind",75,"D1 · Big Ten","d1elite",2800,"NAT","Film/media, engineering, biology, business economics; scores not considered"],
+["UC San Diego","La Jolla, CA","Public",35,25,0,0,0,0,"Blind",72,"D1 · Big West","d1",2800,"NAT","Biology, engineering, computer science, ocean sciences; scores not considered"],
+["University of Washington","Seattle, WA","Public",37,43,1290,1490,28,33,"Optional",65,"No varsity team (club)","none",2850,"NAT","Computer science, engineering, biology, business"],
+["University of Wisconsin–Madison","Madison, WI","Public",38,43,1340,1500,28,32,"Optional",60,"D1 · Big Ten","d1elite",850,"NAT","Engineering, business, sciences, journalism/media"]
+].map(function(r){return{name:r[0],place:r[1],type:r[2],ug:r[3],admit:r[4],lo:r[5],hi:r[6],alo:r[7],ahi:r[8],policy:r[9],cost:r[10],swim:r[11],tier:r[12],miles:r[13],region:r[14],strengths:r[15]};});
+
+/* ACT->SAT concordance (official tables, approximate midpoints) */
+var CONC={36:1590,35:1540,34:1500,33:1460,32:1430,31:1400,30:1370,29:1340,28:1310,27:1280,26:1240,25:1210,24:1180,23:1140,22:1110,21:1080,20:1040,19:1010,18:970};
+function satToAct(s){var best=null,bd=1e9;for(var k in CONC){var d=Math.abs(CONC[k]-s);if(d<bd){bd=d;best=+k;}}return best;}
+
+/* Rough women's yards benchmarks: roster-competitive ballparks by tier */
+var EVENTS=[
+ {id:"f50",label:"50 free",bench:{d1elite:23.5,d1:24.8,d3strong:25.0,d3:26.5}},
+ {id:"f100",label:"100 free",bench:{d1elite:51.0,d1:53.5,d3strong:54.0,d3:57.0}},
+ {id:"f200",label:"200 free",bench:{d1elite:110,d1:116,d3strong:117,d3:124}},
+ {id:"bk100",label:"100 back",bench:{d1elite:55.0,d1:58.0,d3strong:58.5,d3:62.0}},
+ {id:"br100",label:"100 breast",bench:{d1elite:63.0,d1:67.0,d3strong:67.5,d3:71.0}},
+ {id:"fl100",label:"100 fly",bench:{d1elite:55.0,d1:58.0,d3strong:58.5,d3:62.0}},
+ {id:"im200",label:"200 IM",bench:{d1elite:123,d1:130,d3strong:131,d3:138}}
+];
+var TIER_LABEL={d1elite:"Power-conference D1",d1:"Mid-major D1",d3strong:"Strong D3",d3:"D3"};
+
+var $=function(id){return document.getElementById(id);};
+var gpaWeighted=false, whatIf=null, compare=[], scenarios=[];
+
+/* build swim inputs */
+$("swimInputs").innerHTML=EVENTS.map(function(e){
+  return '<div class="field" style="flex-basis:31%"><label for="sw_'+e.id+'">'+e.label+'</label>'+
+  '<input type="text" id="sw_'+e.id+'" inputmode="decimal" placeholder="—"></div>';}).join("");
+
+function num(id){var v=parseFloat($(id).value);return isNaN(v)?null:v;}
+function enteredScore(){
+  var rw=num("satRW"),m=num("satMath"),tot=num("satTotal"),act=num("act"),psat=num("psat");
+  var sat=null,src="";
+  if(rw&&m){sat=rw+m;src="SAT sections";}
+  else if(tot){sat=tot;src="SAT total";}
+  var actSat=(act&&CONC[Math.round(act)])?CONC[Math.round(act)]:null;
+  if(sat&&actSat){ if(actSat>sat){return{sat:actSat,src:"ACT "+act+" (≈"+actSat+" SAT)",satOnly:sat,actSat:actSat};} return{sat:sat,src:src,satOnly:sat,actSat:actSat}; }
+  if(sat)return{sat:sat,src:src,satOnly:sat,actSat:null};
+  if(actSat)return{sat:actSat,src:"ACT "+act+" (≈"+actSat+" SAT)",satOnly:null,actSat:actSat};
+  if(psat)return{sat:Math.min(psat,1600),src:"PSAT estimate (PSAT tops out at 1520; SAT scores usually grow with prep)",satOnly:null,actSat:null};
+  return{sat:null,src:"",satOnly:null,actSat:null};
+}
+function effGPA(){
+  if(whatIf&&whatIf.gpa!=null)return whatIf.gpa;
+  var g=num("gpa"); if(g==null)return null;
+  return gpaWeighted?Math.max(0,g-0.4):g; /* rough unweighted equivalent */
+}
+function effScore(){
+  if(whatIf&&whatIf.sat!=null)return{sat:whatIf.sat,src:"what-if"};
+  return enteredScore();
+}
+function bandFor(c,sat,gpa){
+  if(c.policy==="Blind")return{band:"Test-blind",cls:"b-blind",
+    why:"Scores aren't considered here at all — grades, rigor, essays and activities carry the decision. Admit rate ≈"+c.admit+"%, so treat it as "+(c.admit<15?"a reach":"competitive")+" regardless of testing."};
+  if(sat==null)return{band:"Add a score",cls:"b-match",why:"Enter a practice SAT/ACT/PSAT to see your band here."};
+  var mid=(c.lo+c.hi)/2, pos=(sat-c.lo)/(c.hi-c.lo);
+  var band;
+  if(c.admit<15)band="Reach";
+  else if(pos>=1&&c.admit>=40)band="Likely";
+  else if(pos>=0.5&&c.admit>=55)band="Likely";
+  else if(pos>=0.5&&c.admit>=25)band="Match";
+  else if(pos>=0&&c.admit>=35)band="Match";
+  else if(pos>=-0.35&&c.admit>=65)band="Match";
+  else band="Reach";
+  if(gpa!=null&&gpa<3.3&&c.admit<50&&band==="Likely")band="Match";
+  if(gpa!=null&&gpa<3.0&&c.admit<40&&band==="Match")band="Reach";
+  var where=pos<0?"below the 25th percentile ("+c.lo+")":pos<0.5?"in the lower half of the middle 50%":pos<=1?"in the upper half of the middle 50%":"above the 75th percentile ("+c.hi+")";
+  var gaps="Gap to 25th: "+Math.max(0,c.lo-sat)+" pts · to midpoint ("+mid+"): "+Math.max(0,mid-sat)+" · to 75th: "+Math.max(0,c.hi-sat)+".";
+  var sel=c.admit<15?" It admits only ≈"+c.admit+"% — a reach for nearly everyone, however strong the score.":" It admits ≈"+c.admit+"% of applicants.";
+  var opt=(c.policy.indexOf("Optional")===0&&pos<0)?" Test-optional: applying without a score is a real option here if the rest of your file is strong.":"";
+  return{band:band,cls:band==="Reach"?"b-reach":band==="Match"?"b-match":"b-likely",
+    why:"Your "+sat+" sits "+where+" of admitted students ("+c.lo+"–"+c.hi+"). "+gaps+sel+opt};
+}
+function parseTime(s){
+  if(!s)return null; s=String(s).trim(); if(!s)return null;
+  var p=s.split(":");
+  if(p.length===2){var v=parseFloat(p[0])*60+parseFloat(p[1]);return isNaN(v)?null:v;}
+  var v2=parseFloat(s);return isNaN(v2)?null:v2;
+}
+function fmtTime(sec){if(sec<60)return sec.toFixed(1);var m=Math.floor(sec/60),s=sec-m*60;return m+":"+(s<10?"0":"")+s.toFixed(1);}
+function swimTimes(){var o={};EVENTS.forEach(function(e){var t=parseTime($("sw_"+e.id).value);if(t)o[e.id]=t;});return o;}
+function swimFit(c,times){
+  if($("swimInterest").value==="no")return "";
+  if(c.tier==="none")return "No varsity women's team — club swimming is the path here.";
+  var ids=Object.keys(times);
+  if(!ids.length)return "Women's swim: "+c.swim+". Add a best time to see a rough fit.";
+  var best=null;
+  ids.forEach(function(id){var e=EVENTS.filter(function(x){return x.id===id;})[0];
+    var ratio=times[id]/e.bench[c.tier];
+    if(!best||ratio<best.ratio)best={ratio:ratio,e:e,t:times[id]};});
+  var verdict=best.ratio<=1.0?"in range to be recruited / make the roster":best.ratio<=1.04?"close — within striking distance with two more years of training":best.ratio<=1.10?"a stretch for varsity; club likely, varsity possible if times drop":"likely club level here for now";
+  return "Swim fit ("+TIER_LABEL[c.tier]+", rough): your "+best.e.label+" "+fmtTime(best.t)+" vs ≈"+fmtTime(best.e.bench[c.tier])+" benchmark — "+verdict+". Check actual roster/conference times before counting on it.";
+}
+function prefTags(c){
+  var tags=[];
+  var b=$("budget").value; if(b&&c.cost<=+b)tags.push('<span class="tag good">Within budget comfort</span>');
+  var d=$("distance").value; if(d&&c.miles<=+d)tags.push('<span class="tag good">Within distance preference</span>');
+  var s=$("sizePref").value;
+  if(s){var cat=c.ug<6?"small":c.ug<=15?"mid":"large"; if(cat===s)tags.push('<span class="tag good">Size you prefer</span>');}
+  var mj=$("major").value;
+  if(mj&&new RegExp(mj,"i").test(c.strengths))tags.push('<span class="tag good">Strong in your interest</span>');
+  if(c.region==="NJ"&&$("homeState").value==="NJ")tags.push('<span class="tag">NJ in-state value</span>');
+  return tags.join("");
+}
+function policyLabel(c){
+  if(c.policy==="Optional*")return "Test-optional now; required from fall 2028 entry";
+  if(c.policy==="Blind")return "Test-blind (scores ignored)";
+  if(c.policy==="Varies")return c.name.indexOf("Carnegie")===0?"Varies by college (CS requires scores)":"Required only if weighted GPA < 2.8";
+  return "Test "+c.policy.toLowerCase();
+}
+function render(){
+  var es=effScore(), sat=es.sat, gpa=effGPA(), times=swimTimes();
+  /* score summary */
+  var ent=enteredScore();
+  $("scoreSummary").textContent=ent.sat?
+    "Using "+ent.sat+" ("+ent.src+") ≈ ACT "+satToAct(ent.sat)+". Bands use whichever of SAT/ACT converts higher.":
+    "No score yet — even a rough practice score makes the bands meaningful.";
+  $("wiSatVal").textContent=whatIf&&whatIf.sat!=null?whatIf.sat:(ent.sat||"—");
+  $("wiGpaVal").textContent=(whatIf&&whatIf.gpa!=null?whatIf.gpa:(gpa!=null?gpa.toFixed(2):"—"))+(gpaWeighted&&!(whatIf&&whatIf.gpa!=null)?" (unweighted equiv.)":"");
+  $("wiReset").hidden=!whatIf;
+  $("wiNote").textContent=whatIf?"You're exploring a what-if — your entered scores are untouched.":"Bands below update live. This is the motivating part: prep moves real colleges between bands.";
+
+  var counts={Likely:0,Match:0,Reach:0};
+  COLLEGES.forEach(function(c){c._b=bandFor(c,sat,gpa);if(counts[c._b.band]!=null)counts[c._b.band]++;});
+  $("nLikely").textContent=counts.Likely;$("nMatch").textContent=counts.Match;$("nReach").textContent=counts.Reach;
+  renderPrep(sat,ent);
+
+  var q=$("search").value.toLowerCase(), fb=$("fBand").value, fr=$("fRegion").value, fp=$("fPolicy").value, fs=$("fSwim").value;
+  var list=COLLEGES.filter(function(c){
+    if(q&&c.name.toLowerCase().indexOf(q)<0)return false;
+    if(fb&&c._b.band!==fb)return false;
+    if(fr&&c.region!==fr)return false;
+    if(fp==="Optional"&&c.policy.indexOf("Optional")!==0)return false;
+    if(fp&&fp!=="Optional"&&c.policy!==fp)return false;
+    if(fs==="D1"&&c.tier.indexOf("d1")!==0)return false;
+    if(fs==="D3"&&c.tier.indexOf("d3")!==0)return false;
+    if(fs==="none"&&c.tier!=="none")return false;
+    return true;});
+  var sort=$("sortBy").value, order={Likely:0,Match:1,Reach:2,"Test-blind":1.5,"Add a score":3};
+  list.sort(function(a,b){
+    if(sort==="cost")return a.cost-b.cost;
+    if(sort==="dist")return a.miles-b.miles;
+    if(sort==="admit")return b.admit-a.admit;
+    if(sort==="sat")return (b.lo+b.hi)-(a.lo+a.hi);
+    if(sort==="name")return a.name.localeCompare(b.name);
+    return (order[a._b.band]-order[b._b.band])||(b.admit-a.admit);});
+  $("resultCount").textContent="Showing "+list.length+" of "+COLLEGES.length+" colleges"+(sat?" at SAT-equivalent "+sat+(whatIf?" (what-if)":""):"")+".";
+
+  $("collegeGrid").innerHTML=list.map(function(c){
+    var bar="";
+    if(c.lo&&sat){
+      var lo=Math.max(0,(c.lo-900)/700*100),hi=Math.min(100,(c.hi-900)/700*100),me=Math.max(0,Math.min(100,(sat-900)/700*100));
+      bar='<div class="bar" aria-hidden="true"><div class="range" style="left:'+lo+'%;width:'+(hi-lo)+'%"></div><div class="me" style="left:'+me+'%"></div></div>'+
+          '<div class="barlab"><span>SAT '+c.lo+'</span><span>you: '+sat+'</span><span>'+c.hi+'</span></div>';
+    }
+    var inCompare=compare.indexOf(c.name)>=0;
+    return '<article class="college"><span class="band '+c._b.cls+'">'+c._b.band+'</span>'+
+      '<h3>'+c.name+'</h3><div class="meta">'+c.place+' · '+c.type+' · ≈'+c.ug+'k undergrads · ≈'+c.miles+' mi from Basking Ridge</div>'+
+      '<p class="why">'+c._b.why+'</p>'+bar+
+      '<div class="stats">'+
+      '<span>Admit rate <b>≈'+c.admit+'%</b></span><span>Cost/yr <b>≈$'+c.cost+'k</b></span>'+
+      '<span>SAT mid-50% <b>'+(c.lo?c.lo+'–'+c.hi:"not considered")+'</b></span><span>ACT mid-50% <b>'+(c.alo?c.alo+'–'+c.ahi:"—")+'</b></span>'+
+      '<span style="grid-column:1/-1">Testing: <b>'+policyLabel(c)+'</b></span>'+
+      '<span style="grid-column:1/-1">Women\'s swim: <b>'+c.swim+'</b></span></div>'+
+      '<div class="meta"><b>Strengths:</b> '+c.strengths+'</div>'+
+      '<div class="tags">'+prefTags(c)+'</div>'+
+      ($("swimInterest").value!=="no"?'<div class="swimfit">'+swimFit(c,times)+'</div>':"")+
+      '<button type="button" class="btn ghost small compare-btn" data-compare="'+c.name+'" aria-pressed="'+inCompare+'">'+(inCompare?"✓ In comparison":"+ Compare")+'</button>'+
+      '</article>';}).join("")||'<p>No colleges match those filters — loosen one and try again.</p>';
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-compare]"),function(btn){
+    btn.addEventListener("click",function(){
+      var n=btn.getAttribute("data-compare"),i=compare.indexOf(n);
+      if(i>=0)compare.splice(i,1);
+      else if(compare.length>=4){btn.textContent="Max 4 — remove one first";return;}
+      else compare.push(n);
+      render();});});
+  renderCompare(sat,gpa,times);
+  renderSteps(sat);
+  renderSwim(times);
+}
+function renderPrep(sat,ent){
+  var el=$("prepGuidance");
+  if(!sat){el.innerHTML='<p class="why">Take one free timed practice test (Bluebook for SAT, ACT.org for ACT) and enter the score — guidance appears here.</p>';return;}
+  var near=COLLEGES.filter(function(c){return c.lo&&sat<c.lo&&c.lo-sat<=120&&c.admit>=15;});
+  var toMid=COLLEGES.filter(function(c){return c.lo&&sat<(c.lo+c.hi)/2&&(c.lo+c.hi)/2-sat<=150&&c.admit>=15;});
+  var html='<p class="why"><b>Prep leverage:</b> ';
+  if(near.length){var gaps=near.map(function(c){return c.lo-sat;});
+    html+="As little as +"+Math.min.apply(null,gaps)+" points reaches the bottom of the admitted range at the closest of "+near.length+" colleges just above your score (the farthest needs +"+Math.max.apply(null,gaps)+"): "+near.slice(0,4).map(function(c){return c.name.split(" (")[0]+" +"+(c.lo-sat);}).join(", ")+(near.length>4?", …":"")+". ";
+  }else html+="You're already inside the admitted range at most colleges that admit 15%+. ";
+  html+=toMid.length?("Separately, reaching the midpoint of the range at "+toMid.length+" colleges would take a larger gain (up to ~150 points) — that's the stretch goal, not the entry ticket. "):"";
+  html+='Gains of 80–150 points from sophomore practice to junior-year testing are common with steady official practice — the what-if slider shows what that buys.</p>';
+  var rw=num("satRW"),m=num("satMath");
+  if(ent.satOnly&&ent.actSat){
+    html+='<p class="why"><b>SAT vs ACT:</b> your ACT converts to ≈'+ent.actSat+' vs SAT '+ent.satOnly+' — '+(ent.actSat>ent.satOnly+20?"the ACT currently looks like your stronger test; lean into it.":ent.satOnly>ent.actSat+20?"the SAT currently looks like your stronger test; lean into it.":"they're effectively tied; pick the format you enjoy practicing.")+'</p>';
+  }else if(rw&&m&&Math.abs(rw-m)>=50){
+    html+='<p class="why"><b>Section pattern:</b> '+(m>rw?"Math is your strength ("+m+" vs "+rw+") — very common for AP-math students. Reading & Writing usually responds fast to vocabulary-in-context and grammar-rule practice; also try one timed ACT practice test, since its English/Reading style suits some students better.":"Reading & Writing leads ("+rw+" vs "+m+") — SAT Math is the most coachable section; targeted algebra/data practice typically moves it fastest.")+'</p>';
+  }else{
+    html+='<p class="why"><b>SAT vs ACT:</b> try one free timed practice of each this year and compare converted scores — then commit to one. Colleges accept both equally.</p>';
+  }
+  html+='<p class="why">Free official prep: <a href="https://satsuite.collegeboard.org/practice/khan-academy" target="_blank" rel="noopener">Khan Academy Official SAT Prep + Bluebook practice tests</a> · <a href="https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/free-act-test-prep.html" target="_blank" rel="noopener">ACT free practice tests</a>. Short, frequent sessions beat weekend cramming.</p>';
+  el.innerHTML=html;
+}
+function renderCompare(sat,gpa,times){
+  var sec=$("compareSection");
+  if(!compare.length){sec.hidden=true;return;}
+  sec.hidden=false;
+  var cols=compare.map(function(n){return COLLEGES.filter(function(c){return c.name===n;})[0];});
+  function row(label,fn){return "<tr><td>"+label+"</td>"+cols.map(function(c){return "<td>"+fn(c)+"</td>";}).join("")+"</tr>";}
+  $("compareTable").innerHTML="<table><tr><th></th>"+cols.map(function(c){return "<th>"+c.name+"</th>";}).join("")+"</tr>"+
+    row("Band for you",function(c){return '<span class="band '+c._b.cls+'">'+c._b.band+"</span>";})+
+    row("Location",function(c){return c.place+" · ≈"+c.miles+" mi";})+
+    row("Type / size",function(c){return c.type+" · ≈"+c.ug+"k undergrads";})+
+    row("Admit rate",function(c){return "≈"+c.admit+"%";})+
+    row("SAT middle 50%",function(c){return c.lo?c.lo+"–"+c.hi:"Not considered";})+
+    row("ACT middle 50%",function(c){return c.alo?c.alo+"–"+c.ahi:"—";})+
+    row("Your gap to midpoint",function(c){return c.lo&&sat?Math.max(0,(c.lo+c.hi)/2-sat)+" pts":"—";})+
+    row("Testing policy",function(c){return policyLabel(c);})+
+    row("Cost / year (NJ resident)",function(c){return "≈$"+c.cost+"k before aid";})+
+    row("Women's swim",function(c){return c.swim;})+
+    row("Swim fit (rough)",function(c){return $("swimInterest").value==="no"?"—":swimFit(c,times);})+
+    row("Strengths",function(c){return c.strengths;})+
+    "</table>";
+}
+function renderSteps(sat){
+  var grade=+$("grade").value, ap=num("apCount")||0, steps=[];
+  if(grade<=10){
+    steps.push("<b>Take the PSAT seriously, lightly:</b> sophomore PSAT is practice; the junior-year PSAT/NMSQT is the one that counts for National Merit. Enter your PSAT above to see an early SAT estimate.");
+    steps.push("<b>Protect the transcript:</b> grades + course rigor are the biggest admissions factor. AP math now is a real asset — plan junior/senior math so you don't run out of runway, and keep French going (colleges like seeing a language through level 4/AP).");
+    steps.push("<b>One diagnostic each:</b> a free timed Bluebook SAT practice and a free ACT practice this year, compare, then pick one test to prep for junior year.");
+    steps.push("<b>Swim:</b> track best times each season (enter them above). If varsity swimming matters, junior-year times are what coaches evaluate — but choose colleges you'd love even without the team.");
+    steps.push("<b>Summer planning:</b> depth over résumé-padding — a course, research, volunteering, a job, or serious swim training all count. One thing done deeply beats five done briefly.");
+    steps.push("<b>Meet your Ridge counselor</b> and ask how Ridge students with your profile have done at Rutgers, TCNJ, NJIT and Stevens — your school's own history (Naviance/SCOIR if Ridge uses it) is the best local data there is.");
+    steps.push("<b>Visit cheaply first:</b> Rutgers, Princeton, TCNJ and Stevens are all day trips. Big vs small, city vs campus — learn your preferences before building a list.");
+  }else if(grade===11){
+    steps.push("<b>Test in earnest:</b> prep for a spring SAT/ACT, leaving room for one retake in late summer/fall. Use the what-if slider to set a target score.");
+    steps.push("<b>Build a balanced list:</b> aim for roughly 2–3 Likely, 3–4 Match, 2–4 Reach from the bands above — including at least one affordable NJ option you'd happily attend.");
+    steps.push("<b>Junior PSAT/NMSQT</b> counts for National Merit — prep lightly for it; semifinalist status can unlock large merit scholarships at some universities.");
+    steps.push("<b>Swim recruiting window:</b> if your times are near a team's roster, email coaches junior year with times, GPA and a short intro; fill out recruiting questionnaires. Keep academics first.");
+    steps.push("<b>Ask teachers</b> who know you well about recommendation letters before summer; start essay brainstorming — your move from India and building a life in NJ is a story only you can tell, if you want to tell it.");
+    steps.push("<b>Run net-price calculators</b> with your parents for every serious candidate; sticker price is not the price.");
+  }else{
+    steps.push("<b>Finalize a balanced list</b> with deadlines (EA/ED/RD) in one calendar; ED only if it's a clear first choice and affordable.");
+    steps.push("<b>Essays:</b> draft early, get one trusted reader, keep your own voice. Supplemental essays are where fit is proven.");
+    steps.push("<b>Financial aid:</b> FAFSA (and CSS Profile where required) as early as possible; NJ residents should also check state aid (TAG) and Rutgers/TCNJ merit deadlines.");
+    steps.push("<b>Last test date:</b> only retake if practice scores show a real gain coming; otherwise invest the hours in essays and grades.");
+  }
+  if(ap<3&&grade>=10)steps.push("<b>Rigor check:</b> you've listed "+ap+" AP course(s). Selective colleges compare you with what Ridge offers — a thoughtful plan of 5–8 APs by graduation, in subjects you can do well in, is typical for Match/Reach schools here. Quality of grades beats sheer count.");
+  if(sat&&sat<1250)steps.push("<b>Score reality:</b> at "+sat+", NJ publics like Rowan, Rutgers–Newark and test-optional routes are your strongest lever, plus prep — +100 points changes this picture a lot. Try the slider.");
+  if($("homeState").value==="NJ")steps.push("<b>NJ advantage:</b> in-state tuition at Rutgers/TCNJ/NJIT/Rowan is one of the best values in US higher education, and NJ publics must serve NJ students first. Keep at least one on the final list.");
+  $("stepsList").innerHTML=steps.map(function(s){return "<li>"+s+"</li>";}).join("");
+  $("stepsSub").textContent="For a "+["","9th grader","sophomore","junior","senior"][grade]+", personalized from your profile. The companion PDF plan has the full semester-by-semester version.";
+}
+function renderSwim(times){
+  var el=$("swimGuidance"), ids=Object.keys(times);
+  if($("swimInterest").value==="no"){el.innerHTML='<p class="why">Swimming for joy and fitness is a complete answer. Club and intramural swimming exist at nearly every college if you miss the water later.</p>';return;}
+  if(!ids.length){el.innerHTML='<p class="why">Enter a best time or two in your profile and this panel will place you against rough division benchmarks. For reference, roster-competitive ballparks for women: D1 power-conference ≈23.5 / 51.0 (50/100 free), mid-major D1 ≈24.8 / 53.5, strong D3 ≈25.0 / 54.0, D3 ≈26.5 / 57.0. D3 has no athletic scholarships but often better academic fit and merit aid; D1 partial scholarships exist but rarely cover full cost.</p>';return;}
+  var html="";
+  ["d1elite","d1","d3strong","d3"].forEach(function(tier){
+    var best=null;
+    ids.forEach(function(id){var e=EVENTS.filter(function(x){return x.id===id;})[0];var r=times[id]/e.bench[tier];
+      if(!best||r<best.r)best={r:r,e:e,t:times[id]};});
+    var v=best.r<=1?"in range":best.r<=1.04?"close — realistic goal by junior/senior year":best.r<=1.10?"a stretch":"club level for now";
+    html+='<p class="why"><b>'+TIER_LABEL[tier]+':</b> best event '+best.e.label+' '+fmtTime(best.t)+' vs ≈'+fmtTime(best.e.bench[tier])+' — '+v+'.</p>';
+  });
+  html+='<p class="why">Times drop a lot between sophomore and senior year with consistent training, so treat this as a compass, not a verdict. Before contacting any coach, compare your times with that team\'s actual roster and conference-championship results (SwimCloud is the standard reference), and remember: pick the college first, the team second.</p>';
+  el.innerHTML=html;
+}
+/* scenarios */
+function snapshot(){
+  var ids=["grade","homeState","gpa","apCount","major","satRW","satMath","satTotal","act","psat","budget","distance","sizePref","swimInterest"];
+  var o={gpaWeighted:gpaWeighted,compare:compare.slice()};
+  ids.forEach(function(id){o[id]=$(id).value;});
+  EVENTS.forEach(function(e){o["sw_"+e.id]=$("sw_"+e.id).value;});
+  return o;
+}
+function restore(o){
+  Object.keys(o).forEach(function(k){if($(k))$(k).value=o[k];});
+  gpaWeighted=!!o.gpaWeighted; syncGpaSeg();
+  compare=(o.compare||[]).slice(0,4); whatIf=null; render();
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(ch){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});}
+function renderScenarios(){
+  $("scenarioList").innerHTML=scenarios.map(function(s,i){
+    return '<div class="scenario"><b>'+esc(s.name)+'</b><span>'+esc(s.summary)+'</span>'+
+    '<button type="button" class="btn ghost small" data-load="'+i+'">Load</button>'+
+    '<button type="button" class="btn warn small" data-del="'+i+'">Delete</button></div>';}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-load]"),function(b){
+    b.addEventListener("click",function(){restore(scenarios[+b.getAttribute("data-load")].data);});});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-del]"),function(b){
+    b.addEventListener("click",function(){scenarios.splice(+b.getAttribute("data-del"),1);renderScenarios();});});
+}
+$("saveScenario").addEventListener("click",function(){
+  var ent=enteredScore(),g=num("gpa");
+  scenarios.push({name:"Scenario "+String.fromCharCode(65+scenarios.length),
+    summary:(ent.sat?"SAT-equiv "+ent.sat:"no score")+(g?" · GPA "+g+(gpaWeighted?"W":""):"")+" · grade "+$("grade").value,
+    data:snapshot()});
+  renderScenarios();
+});
+$("downloadScenarios").addEventListener("click",function(){
+  var blob=new Blob([JSON.stringify({scenarios:scenarios,current:snapshot()},null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="college-explorer-scenarios.json";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+});
+$("importBtn").addEventListener("click",function(){$("importFile").click();});
+$("importFile").addEventListener("change",function(){
+  var f=this.files[0];if(!f)return;
+  f.text().then(function(t){try{var j=JSON.parse(t);
+    if(j.scenarios)scenarios=j.scenarios;
+    if(j.current)restore(j.current); else renderScenarios();
+  }catch(e){$("scenarioList").innerHTML='<p class="hint">That file could not be read as a scenarios file.</p>';}});
+  this.value="";
+});
+$("clearAll").addEventListener("click",function(){
+  ["satRW","satMath","satTotal","act","psat","gpa","apCount"].forEach(function(id){$(id).value="";});
+  EVENTS.forEach(function(e){$("sw_"+e.id).value="";});
+  scenarios=[];compare=[];whatIf=null;renderScenarios();render();
+});
+function syncGpaSeg(){$("gpaUW").setAttribute("aria-pressed",String(!gpaWeighted));$("gpaW").setAttribute("aria-pressed",String(gpaWeighted));}
+$("gpaUW").addEventListener("click",function(){gpaWeighted=false;syncGpaSeg();render();});
+$("gpaW").addEventListener("click",function(){gpaWeighted=true;syncGpaSeg();render();});
+$("wiSat").addEventListener("input",function(){whatIf=whatIf||{};whatIf.sat=+this.value;render();});
+$("wiGpa").addEventListener("input",function(){whatIf=whatIf||{};whatIf.gpa=+this.value;render();});
+$("wiReset").addEventListener("click",function(){whatIf=null;render();});
+["grade","homeState","gpa","apCount","major","satRW","satMath","satTotal","act","psat","budget","distance","sizePref","swimInterest","search","fBand","fRegion","fPolicy","fSwim","sortBy"]
+ .concat(EVENTS.map(function(e){return "sw_"+e.id;}))
+ .forEach(function(id){$(id).addEventListener("input",render);$(id).addEventListener("change",render);});
+render();renderScenarios();
+</script>
+</body>
+</html>
